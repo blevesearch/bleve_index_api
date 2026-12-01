@@ -22,6 +22,12 @@ type Batch struct {
 	IndexOps          map[string]Document
 	InternalOps       map[string][]byte
 	persistedCallback BatchCallback
+
+	ReceivedBytes uint64
+}
+
+func (b *Batch) AddReceivedBytes(n uint64) {
+	b.ReceivedBytes += n
 }
 
 func NewBatch() *Batch {
@@ -78,6 +84,7 @@ func (b *Batch) Reset() {
 	b.IndexOps = make(map[string]Document)
 	b.InternalOps = make(map[string][]byte)
 	b.persistedCallback = nil
+	b.ReceivedBytes = 0
 }
 
 func (b *Batch) Merge(o *Batch) {
@@ -87,6 +94,7 @@ func (b *Batch) Merge(o *Batch) {
 	for k, v := range o.InternalOps {
 		b.InternalOps[k] = v
 	}
+	b.ReceivedBytes += o.ReceivedBytes
 }
 
 func (b *Batch) TotalDocSize() int {
