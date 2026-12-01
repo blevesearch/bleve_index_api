@@ -17,8 +17,14 @@ package index
 type AnalysisWork func()
 
 type AnalysisQueue struct {
-	queue chan AnalysisWork
-	done  chan struct{}
+	queue   chan AnalysisWork
+	done    chan struct{}
+	workers int
+}
+
+// NumWorkers reports how many workers are servicing the queue
+func (q *AnalysisQueue) NumWorkers() int {
+	return q.workers
 }
 
 func (q *AnalysisQueue) Queue(work AnalysisWork) {
@@ -31,8 +37,9 @@ func (q *AnalysisQueue) Close() {
 
 func NewAnalysisQueue(numWorkers int) *AnalysisQueue {
 	rv := AnalysisQueue{
-		queue: make(chan AnalysisWork),
-		done:  make(chan struct{}),
+		queue:   make(chan AnalysisWork, numWorkers*8),
+		done:    make(chan struct{}),
+		workers: numWorkers,
 	}
 	for i := 0; i < numWorkers; i++ {
 		go AnalysisWorker(rv)
